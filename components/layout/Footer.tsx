@@ -26,8 +26,8 @@ type FooterProps = {
 const defaultNavigationItems: NavigationItem[] = [
   { label: 'Accueil', url: '/' },
   { label: 'Équipe', url: '/equipe' },
-  { label: 'Rendez-vous', url: '/rendez-vous' },
-  { label: 'Contact', url: '/contact' },
+  { label: 'Rendez-vous', url: '/rdv' },
+  { label: 'Contact', url: '/contacter' },
 ]
 
 export default function Footer({ settings }: FooterProps) {

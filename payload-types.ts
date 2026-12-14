@@ -420,6 +420,42 @@ export interface Page {
             blockType: 'cards';
           }
         | AnnouncementsBlock
+        | {
+            eyebrow?: string | null;
+            title: string;
+            description?: string | null;
+            specialties?:
+              | {
+                  name: string;
+                  icon?: string | null;
+                  description?: string | null;
+                  doctolibUrl?: string | null;
+                  bookingUrl?: string | null;
+                  phone?: string | null;
+                  email?: string | null;
+                  instructions?: string | null;
+                  active?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'appointments';
+          }
+        | {
+            eyebrow?: string | null;
+            title: string;
+            description?: string | null;
+            subjects: {
+              label: string;
+              id?: string | null;
+            }[];
+            buttonLabel?: string | null;
+            successMessage?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactForm';
+          }
       )[]
     | null;
   updatedAt: string;
@@ -1109,6 +1145,46 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
         announcements?: T | AnnouncementsBlockSelect<T>;
+        appointments?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              specialties?:
+                | T
+                | {
+                    name?: T;
+                    icon?: T;
+                    description?: T;
+                    doctolibUrl?: T;
+                    bookingUrl?: T;
+                    phone?: T;
+                    email?: T;
+                    instructions?: T;
+                    active?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactForm?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              subjects?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              buttonLabel?: T;
+              successMessage?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;

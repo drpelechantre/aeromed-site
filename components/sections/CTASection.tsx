@@ -44,11 +44,11 @@ export default function CTASection({
           <div className="mt-10 flex flex-wrap gap-4">
 
             <Button
-              href={primaryHref}
-              className="bg-white text-slate-900 hover:bg-slate-100"
-            >
-              {primaryLabel}
-            </Button>
+  href={primaryHref}
+  variant="secondary"
+>
+  {primaryLabel}
+</Button>
 
             {secondaryLabel && secondaryHref && (
               <Button

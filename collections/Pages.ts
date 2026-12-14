@@ -15,6 +15,8 @@ import { MapBlock } from "../blocks/MapBlock";
 import { PartnersBlock } from "../blocks/PartnersBlock";
 import { DownloadBlock } from "../blocks/DownloadBlock";
 import { AnnouncementsBlock } from "../blocks/AnnouncementsBlock"
+import { Appointments } from '../blocks/Appointments'
+import { ContactFormBlock } from "../blocks/ContactForm";
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -61,6 +63,8 @@ access: {
 	RichTextBlock,
 	CardsBlock,
 	AnnouncementsBlock,
+	Appointments,
+	ContactFormBlock,
   ],
 },
   ],

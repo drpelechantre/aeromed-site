@@ -1,11 +1,12 @@
+
 import type { ComponentType } from "react";
 
 import HeroRenderer from "./blocks/HeroRenderer";
 import ProfessionalsRenderer from "./blocks/ProfessionalsRenderer";
 import SectionTitleRenderer from "./blocks/SectionTitleRenderer";
 import CTARenderer from "./blocks/CTARenderer";
-import RichTextRenderer from './blocks/RichTextRenderer'
-import HeroImageRenderer from './blocks/HeroImageRenderer'
+import RichTextRenderer from "./blocks/RichTextRenderer";
+import HeroImageRenderer from "./blocks/HeroImageRenderer";
 import CardsRenderer from "./blocks/CardsRenderer";
 import FeaturesRenderer from "./blocks/FeaturesRenderer";
 import StatsRenderer from "./blocks/StatsRenderer";
@@ -16,6 +17,8 @@ import MapRenderer from "./blocks/MapRenderer";
 import PartnersRenderer from "./blocks/PartnersRenderer";
 import DownloadRenderer from "./blocks/DownloadRenderer";
 import AnnouncementsRenderer from "./blocks/AnnouncementsRenderer";
+import AppointmentsRenderer from "./blocks/AppointmentsRenderer";
+import ContactFormRenderer from "./blocks/ContactFormRenderer";
 
 type Block = {
   id?: string | number | null;
@@ -45,7 +48,10 @@ const renderers: Record<string, ComponentType<any>> = {
   map: MapRenderer,
   partners: PartnersRenderer,
   download: DownloadRenderer,
+  appointments: AppointmentsRenderer,
+  contactForm: ContactFormRenderer,
 };
+
 
 export default function PageRenderer({
   blocks,
@@ -67,11 +73,13 @@ export default function PageRenderer({
 
         const key =
           block.id ?? `${block.blockType}-${index}`;
+		 
 
         const hasSpecialBackground = [
-          'hero',
-          'heroImage',
-          'cta',
+          "hero",
+          "heroImage",
+          "cta",
+		    "contactForm",
         ].includes(block.blockType);
 
         if (hasSpecialBackground) {
@@ -92,8 +100,8 @@ export default function PageRenderer({
             key={key}
             className={
               isGradient
-                ? 'bg-gradient-to-br from-[#F1F7F3] via-[#F8FAF9] to-[#EEF4FA]'
-                : 'bg-white'
+                ? "bg-gradient-to-br from-[#F1F7F3] via-[#F8FAF9] to-[#EEF4FA]"
+                : "bg-white"
             }
           >
             <Renderer block={block} />
