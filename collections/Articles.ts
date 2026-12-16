@@ -1,20 +1,44 @@
+
 import type { CollectionConfig } from "payload";
 
 export const Articles: CollectionConfig = {
   slug: "articles",
 
+  access: {
+    read: ({ req: { user } }) => {
+      if (user?.role === "admin") {
+        return true;
+      }
+
+      return {
+        status: {
+          equals: "published",
+        },
+      };
+    },
+
+    create: ({ req: { user } }) =>
+      user?.role === "admin",
+
+    update: ({ req: { user } }) =>
+      user?.role === "admin",
+
+    delete: ({ req: { user } }) =>
+      user?.role === "admin",
+  },
+
   admin: {
     useAsTitle: "title",
+
     defaultColumns: [
       "title",
-      "category",
+      "categories",
       "status",
       "publishedAt",
     ],
   },
 
   fields: [
-
     {
       name: "title",
       label: "Titre",
@@ -49,73 +73,80 @@ export const Articles: CollectionConfig = {
       type: "upload",
       relationTo: "media",
     },
-	
-	{
-  name: "categories",
-  label: "Catégories",
-  type: "relationship",
-  relationTo: "article-categories",
-  hasMany: true,
-},
-{
-  name: "author",
-  label: "Auteur",
-  type: "relationship",
-  relationTo: "professionals",
-},
-{
-  name: "tags",
-  label: "Mots-clés",
-  type: "array",
-  fields: [
+
     {
-      name: "tag",
-      label: "Mot-clé",
-      type: "text",
+      name: "categories",
+      label: "Catégories",
+      type: "relationship",
+      relationTo: "article-categories",
+      hasMany: true,
     },
-  ],
-},
-{
-  name: "audience",
-  label: "Public cible",
-  type: "select",
-  hasMany: true,
-  options: [
+
     {
-      label: "Patients",
-      value: "patients",
+      name: "author",
+      label: "Auteur",
+      type: "relationship",
+      relationTo: "professionals",
     },
+
     {
-      label: "Professionnels de santé",
-      value: "professionnels",
+      name: "tags",
+      label: "Mots-clés",
+      type: "array",
+
+      fields: [
+        {
+          name: "tag",
+          label: "Mot-clé",
+          type: "text",
+        },
+      ],
     },
+
     {
-      label: "Étudiants",
-      value: "etudiants",
+      name: "audience",
+      label: "Public cible",
+      type: "select",
+      hasMany: true,
+
+      options: [
+        {
+          label: "Patients",
+          value: "patients",
+        },
+        {
+          label: "Professionnels de santé",
+          value: "professionnels",
+        },
+        {
+          label: "Étudiants",
+          value: "etudiants",
+        },
+        {
+          label: "Partenaires",
+          value: "partenaires",
+        },
+      ],
     },
+
     {
-      label: "Partenaires",
-      value: "partenaires",
+      name: "seo",
+      label: "SEO",
+      type: "group",
+
+      fields: [
+        {
+          name: "metaTitle",
+          label: "Titre SEO",
+          type: "text",
+        },
+        {
+          name: "metaDescription",
+          label: "Description SEO",
+          type: "textarea",
+        },
+      ],
     },
-  ],
-},
-{
-  name: "seo",
-  label: "SEO",
-  type: "group",
-  fields: [
-    {
-      name: "metaTitle",
-      label: "Titre SEO",
-      type: "text",
-    },
-    {
-      name: "metaDescription",
-      label: "Description SEO",
-      type: "textarea",
-    },
-  ],
-},
 
     {
       name: "publishedAt",
@@ -128,6 +159,7 @@ export const Articles: CollectionConfig = {
       label: "Statut",
       type: "select",
       defaultValue: "draft",
+
       options: [
         {
           label: "Brouillon",
@@ -150,6 +182,5 @@ export const Articles: CollectionConfig = {
       type: "checkbox",
       defaultValue: false,
     },
-
   ],
 };

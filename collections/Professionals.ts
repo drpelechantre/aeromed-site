@@ -1,38 +1,84 @@
-import type { CollectionConfig } from 'payload'
+
+import type { CollectionConfig } from "payload";
 
 function createSlug(value: string) {
   return value
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// Seul l'administrateur peut consulter les réglages internes.
+const adminOnly = ({ req: { user } }: any) =>
+  user?.role === "admin";
+
+// Contrôle individuel de la visibilité publique.
+// Pour les anciennes fiches sans réglage enregistré,
+// on conserve le comportement public défini par défaut.
+function publicFieldAccess(
+  field: string,
+  defaultVisible: boolean
+) {
+  return ({ req: { user }, doc }: any) => {
+    if (user?.role === "admin") {
+      return true;
+    }
+
+    const settings = doc?.publicVisibility;
+
+    const value = settings?.[field];
+
+    return typeof value === "boolean"
+      ? value
+      : defaultVisible;
+  };
 }
 
 export const Professionals: CollectionConfig = {
-  slug: 'professionals',
+  slug: "professionals",
 
   labels: {
-    singular: 'Professionnel',
-    plural: 'Professionnels',
+    singular: "Professionnel",
+    plural: "Professionnels",
   },
 
   access: {
-    read: () => true,
+    read: ({ req: { user } }) => {
+      if (user?.role === "admin") {
+        return true;
+      }
+
+      return {
+        visible: {
+          equals: true,
+        },
+      };
+    },
+
+    create: ({ req: { user } }) =>
+      user?.role === "admin",
+
+    update: ({ req: { user } }) =>
+      user?.role === "admin",
+
+    delete: ({ req: { user } }) =>
+      user?.role === "admin",
   },
 
   admin: {
-    useAsTitle: 'fullName',
+    useAsTitle: "fullName",
     defaultColumns: [
-      'fullName',
-      'profession',
-      'specialty',
-      'visible',
-      'order',
+      "fullName",
+      "profession",
+      "specialty",
+      "visible",
+      "order",
     ],
   },
 
-  defaultSort: 'order',
+  defaultSort: "order",
 
   hooks: {
     beforeValidate: [
@@ -43,94 +89,76 @@ export const Professionals: CollectionConfig = {
           data?.lastName
         ) {
           data.fullName =
-            `${data.title} ${data.firstName} ${data.lastName}`
+            `${data.title} ${data.firstName} ${data.lastName}`;
         }
 
-        return data
+        return data;
       },
     ],
   },
 
   fields: [
-
-    // =========================
+    // ==================================
     // IDENTITÉ
-    // =========================
+    // ==================================
 
     {
-      name: 'title',
-      label: 'Titre',
-      type: 'select',
-      required: false,
+      name: "title",
+      label: "Titre",
+      type: "select",
       options: [
-        {
-          label: 'Docteur',
-          value: 'Dr',
-        },
-        {
-          label: 'Professeur',
-          value: 'Pr',
-        },
-        {
-          label: 'Monsieur',
-          value: 'M.',
-        },
-        {
-          label: 'Madame',
-          value: 'Mme',
-        },
+        { label: "Docteur", value: "Dr" },
+        { label: "Professeur", value: "Pr" },
+        { label: "Monsieur", value: "M." },
+        { label: "Madame", value: "Mme" },
       ],
     },
 
     {
-      name: 'firstName',
-      label: 'Prénom',
-      type: 'text',
-      required: false,
+      name: "firstName",
+      label: "Prénom",
+      type: "text",
     },
 
     {
-      name: 'lastName',
-      label: 'Nom',
-      type: 'text',
-      required: false,
+      name: "lastName",
+      label: "Nom",
+      type: "text",
     },
 
     {
-      name: 'fullName',
-      label: 'Nom complet',
-      type: 'text',
+      name: "fullName",
+      label: "Nom complet",
+      type: "text",
       admin: {
         readOnly: true,
         description:
-          'Généré automatiquement à partir du titre, prénom et nom.',
+          "Généré automatiquement à partir du titre, prénom et nom.",
       },
     },
 
-
-    // =========================
+    // ==================================
     // URL PROFIL
-    // =========================
+    // ==================================
 
     {
-      name: 'slug',
-      label: 'Adresse de la page',
-      type: 'text',
+      name: "slug",
+      label: "Adresse de la page",
+      type: "text",
       required: true,
       unique: true,
       index: true,
 
       admin: {
         description:
-          'Adresse automatique de la fiche professionnelle.',
+          "Adresse automatique de la fiche professionnelle.",
       },
 
       hooks: {
         beforeValidate: [
           ({ value, siblingData }) => {
-
             if (value) {
-              return createSlug(String(value))
+              return createSlug(String(value));
             }
 
             if (
@@ -140,233 +168,270 @@ export const Professionals: CollectionConfig = {
             ) {
               return createSlug(
                 `${siblingData.firstName}-${siblingData.lastName}`
-              )
+              );
             }
 
-            return value
+            return value;
           },
         ],
       },
     },
 
-
-    // =========================
+    // ==================================
     // PROFESSION
-    // =========================
+    // ==================================
 
     {
-      name: 'profession',
-      label: 'Profession',
-      type: 'select',
+      name: "profession",
+      label: "Profession",
+      type: "select",
       required: true,
 
       options: [
-        {
-          label: 'Médecin généraliste',
-          value: 'medecin-generaliste',
-        },
-        {
-          label: 'Gynécologue',
-          value: 'gynecologue',
-        },
-        {
-          label: 'Cardiologue',
-          value: 'cardiologue',
-        },
-        {
-          label: 'Ophtalmologue',
-          value: 'ophtalmologue',
-        },
-        {
-          label: 'Chirurgien-dentiste',
-          value: 'dentiste',
-        },
-        {
-          label: 'Kinésithérapeute',
-          value: 'kinesitherapeute',
-        },
-        {
-          label: 'Podologue',
-          value: 'podologue',
-        },
-        {
-          label: 'Diététicien(ne)',
-          value: 'dieteticien',
-        },
-        {
-          label: 'Psychomotricien(ne)',
-          value: 'psychomotricien',
-        },
-        {
-          label: 'Secrétariat',
-          value: 'secretariat',
-        },
-        {
-          label: 'Autre',
-          value: 'autre',
-        },
+        { label: "Médecin généraliste", value: "medecin-generaliste" },
+        { label: "Gynécologue", value: "gynecologue" },
+        { label: "Cardiologue", value: "cardiologue" },
+        { label: "Ophtalmologue", value: "ophtalmologue" },
+        { label: "Chirurgien-dentiste", value: "dentiste" },
+        { label: "Kinésithérapeute", value: "kinesitherapeute" },
+        { label: "Podologue", value: "podologue" },
+        { label: "Diététicien(ne)", value: "dieteticien" },
+        { label: "Psychomotricien(ne)", value: "psychomotricien" },
+        { label: "Secrétariat", value: "secretariat" },
+        { label: "Autre", value: "autre" },
       ],
     },
 
-
-    // =========================
+    // ==================================
     // VISUEL
-    // =========================
+    // ==================================
 
     {
-      name: 'emoji',
-      label: 'Badge visuel',
-      type: 'select',
-      defaultValue: 'stethoscope',
+      name: "emoji",
+      label: "Badge visuel",
+      type: "select",
+      defaultValue: "stethoscope",
 
       options: [
+        { label: "🩺 Médecine", value: "stethoscope" },
+        { label: "🌸 Gynécologie", value: "flower" },
+        { label: "❤️ Cardiologie", value: "heart" },
+        { label: "👁️ Ophtalmologie", value: "eye" },
+        { label: "🦷 Dentaire", value: "tooth" },
+        { label: "🦵 Kinésithérapie", value: "leg" },
+        { label: "👣 Podologie", value: "foot" },
+        { label: "🥗 Diététique", value: "salad" },
+        { label: "🧠 Psychomotricité", value: "brain" },
+        { label: "😴 Sommeil", value: "sleep" },
+        { label: "🤝 Coordination", value: "handshake" },
+      ],
+    },
+
+    {
+      name: "photo",
+      label: "Photo",
+      type: "upload",
+      relationTo: "media" as any,
+      access: {
+        read: publicFieldAccess("photo", true),
+      },
+    },
+
+    // ==================================
+    // INFORMATIONS MÉTIER
+    // ==================================
+
+    {
+      name: "specialty",
+      label: "Spécialité / groupe",
+      type: "relationship",
+      relationTo: "specialties",
+      access: {
+        read: publicFieldAccess("specialty", true),
+      },
+    },
+
+    {
+      name: "shortBio",
+      label: "Présentation courte",
+      type: "textarea",
+      maxLength: 350,
+      access: {
+        read: publicFieldAccess("shortBio", true),
+      },
+    },
+
+    {
+      name: "fullDescription",
+      label: "Présentation complète",
+      type: "textarea",
+      access: {
+        read: publicFieldAccess("fullDescription", true),
+      },
+    },
+
+    {
+      name: "rpps",
+      label: "Numéro RPPS",
+      type: "text",
+      admin: {
+        position: "sidebar",
+      },
+      access: {
+        read: publicFieldAccess("rpps", false),
+      },
+    },
+
+    {
+      name: "cv",
+      label: "CV / parcours",
+      type: "textarea",
+      access: {
+        read: publicFieldAccess("cv", false),
+      },
+    },
+
+    // ==================================
+    // CONTACT
+    // ==================================
+
+    {
+      name: "doctolibUrl",
+      label: "Lien Doctolib",
+      type: "text",
+      access: {
+        read: publicFieldAccess("doctolibUrl", true),
+      },
+    },
+
+    {
+      name: "email",
+      label: "Email professionnel",
+      type: "email",
+      access: {
+        read: publicFieldAccess("email", false),
+      },
+    },
+
+    {
+      name: "phone",
+      label: "Téléphone",
+      type: "text",
+      access: {
+        read: publicFieldAccess("phone", false),
+      },
+    },
+
+    // ==================================
+    // VISIBILITÉ INDIVIDUELLE
+    // ==================================
+
+    {
+      name: "publicVisibility",
+      label: "Visibilité des informations publiques",
+      type: "group",
+
+      admin: {
+        description:
+          "Détermine quelles informations de cette fiche peuvent être consultées publiquement. Les informations sensibles sont privées par défaut.",
+      },
+
+      access: {
+        read: adminOnly,
+        create: adminOnly,
+        update: adminOnly,
+      },
+
+      fields: [
         {
-          label: '🩺 Médecine',
-          value: 'stethoscope',
+          name: "photo",
+          label: "Photographie",
+          type: "checkbox",
+          defaultValue: true,
         },
         {
-          label: '🌸 Gynécologie',
-          value: 'flower',
+          name: "specialty",
+          label: "Spécialité / groupe",
+          type: "checkbox",
+          defaultValue: true,
         },
         {
-          label: '❤️ Cardiologie',
-          value: 'heart',
+          name: "shortBio",
+          label: "Présentation courte",
+          type: "checkbox",
+          defaultValue: true,
         },
         {
-          label: '👁️ Ophtalmologie',
-          value: 'eye',
+          name: "fullDescription",
+          label: "Présentation complète",
+          type: "checkbox",
+          defaultValue: true,
         },
         {
-          label: '🦷 Dentaire',
-          value: 'tooth',
+          name: "doctolibUrl",
+          label: "Lien Doctolib",
+          type: "checkbox",
+          defaultValue: true,
         },
         {
-          label: '🦵 Kinésithérapie',
-          value: 'leg',
+          name: "email",
+          label: "Adresse e-mail",
+          type: "checkbox",
+          defaultValue: false,
         },
         {
-          label: '👣 Podologie',
-          value: 'foot',
+          name: "phone",
+          label: "Téléphone",
+          type: "checkbox",
+          defaultValue: false,
         },
         {
-          label: '🥗 Diététique',
-          value: 'salad',
+          name: "cv",
+          label: "CV / parcours",
+          type: "checkbox",
+          defaultValue: false,
         },
         {
-          label: '🧠 Psychomotricité',
-          value: 'brain',
-        },
-        {
-          label: '😴 Sommeil',
-          value: 'sleep',
-        },
-        {
-          label: '🤝 Coordination',
-          value: 'handshake',
+          name: "rpps",
+          label: "Numéro RPPS",
+          type: "checkbox",
+          defaultValue: false,
         },
       ],
     },
 
-
-    {
-      name: 'photo',
-      label: 'Photo',
-      type: 'upload',
-      relationTo: 'media' as any,
-    },
-
-
-    // =========================
-    // INFORMATIONS MÉTIER
-    // =========================
-
-    {
-      name: 'specialty',
-      label: 'Spécialité / groupe',
-      type: 'relationship',
-      relationTo: 'specialties',
-    },
-
-    {
-      name: 'shortBio',
-      label: 'Présentation courte',
-      type: 'textarea',
-      maxLength: 350,
-    },
-
-    {
-      name: 'fullDescription',
-      label: 'Présentation complète',
-      type: 'textarea',
-    },
-
-
-    {
-      name: 'rpps',
-      label: 'Numéro RPPS',
-      type: 'text',
-      admin: {
-        position: 'sidebar',
-      },
-    },
-
-
-    {
-      name: 'cv',
-      label: 'CV / parcours',
-      type: 'textarea',
-    },
-
-
-    // =========================
-    // CONTACT
-    // =========================
-
-    {
-      name: 'doctolibUrl',
-      label: 'Lien Doctolib',
-      type: 'text',
-    },
-
-    {
-      name: 'email',
-      label: 'Email professionnel',
-      type: 'email',
-    },
-
-    {
-      name: 'phone',
-      label: 'Téléphone',
-      type: 'text',
-    },
-
-
-    // =========================
+    // ==================================
     // AFFICHAGE
-    // =========================
+    // ==================================
 
     {
-      name: 'visible',
-      label: 'Visible sur le site',
-      type: 'checkbox',
+      name: "visible",
+      label: "Visible sur le site",
+      type: "checkbox",
       defaultValue: true,
 
+      access: {
+        read: adminOnly,
+      },
+
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
       },
     },
-
 
     {
-      name: 'order',
-      label: 'Ordre d’affichage',
-      type: 'number',
+      name: "order",
+      label: "Ordre d'affichage",
+      type: "number",
       defaultValue: 99,
 
+      access: {
+        read: adminOnly,
+      },
+
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
       },
     },
-
   ],
-}
+};

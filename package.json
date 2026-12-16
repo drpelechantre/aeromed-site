@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.85.2",
+    "@payloadcms/email-resend": "3.85.2",
     "@payloadcms/next": "^3.85.2",
     "@payloadcms/richtext-lexical": "^3.85.2",
     "@payloadcms/storage-vercel-blob": "^3.85.2",
@@ -20,6 +21,7 @@
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
     "lucide-react": "^1.24.0",
     "next": "16.2.6",
     "payload": "^3.85.2",

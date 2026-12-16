@@ -75,6 +75,8 @@ export interface Config {
     articles: Article;
     'article-categories': ArticleCategory;
     announcements: Announcement;
+    contributions: Contribution;
+    'contribution-media': ContributionMedia;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +92,8 @@ export interface Config {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
+    contributions: ContributionsSelect<false> | ContributionsSelect<true>;
+    'contribution-media': ContributionMediaSelect<false> | ContributionMediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -139,6 +143,13 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  /**
+   * Généré automatiquement à partir du prénom et du nom.
+   */
+  fullName?: string | null;
+  role: 'admin' | 'manager' | 'reader' | 'professional';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -455,6 +466,17 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
+          }
+        | {
+            eyebrow?: string | null;
+            title: string;
+            description?: string | null;
+            showProgress?: boolean | null;
+            successTitle?: string | null;
+            successMessage?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contributionForm';
           }
       )[]
     | null;
@@ -791,6 +813,101 @@ export interface Announcement {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contributions".
+ */
+export interface Contribution {
+  id: number;
+  /**
+   * Statut géré depuis l'espace sécurisé de gestion des contributions.
+   */
+  status: 'pending' | 'review' | 'incomplete' | 'approved' | 'published' | 'archived';
+  /**
+   * Compte utilisateur ayant transmis le questionnaire.
+   */
+  submittedBy?: (number | null) | User;
+  fullName: string;
+  profession: string;
+  specialty?: string | null;
+  /**
+   * Non destiné à la publication.
+   */
+  contactEmail?: string | null;
+  /**
+   * Ancien champ conservé pour préserver les données existantes.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Photographie transmise depuis le formulaire et conservée dans un espace de stockage privé.
+   */
+  privatePhoto?: (number | null) | ContributionMedia;
+  biography?: string | null;
+  expertise?: string | null;
+  qualifications?: string | null;
+  career?: string | null;
+  languages?: string | null;
+  location?: string | null;
+  phone?: string | null;
+  appointmentUrl?: string | null;
+  openingHours?: string | null;
+  appointmentInstructions?: string | null;
+  patientInstructions?: string | null;
+  billing?: string | null;
+  protocols?: string | null;
+  projects?: string | null;
+  prevention?: string | null;
+  research?: string | null;
+  teaching?: string | null;
+  dedicatedPage?: boolean | null;
+  additionalContent?: string | null;
+  resources?: string | null;
+  suggestions?: string | null;
+  /**
+   * Autorisation renseignée par le professionnel lors de la transmission du questionnaire.
+   */
+  publicationConsent?: boolean | null;
+  /**
+   * Consentement spécifique à la publication de la photographie.
+   */
+  photoConsent?: boolean | null;
+  reviewedBy?: (number | null) | User;
+  reviewedAt?: string | null;
+  publishedAt?: string | null;
+  /**
+   * Non destiné à la publication. Réservé aux administrateurs et gestionnaires.
+   */
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Photographies privées transmises par les professionnels avant validation et publication.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contribution-media".
+ */
+export interface ContributionMedia {
+  id: number;
+  filename: string;
+  blobPathname: string;
+  mimeType: string;
+  filesize: number;
+  width?: number | null;
+  height?: number | null;
+  uploadedBy: number | User;
+  /**
+   * Statut réservé au processus sécurisé de validation et de publication.
+   */
+  status: 'pending' | 'approved' | 'rejected' | 'published' | 'archived';
+  /**
+   * Référence vers la photographie publique après publication.
+   */
+  publishedMedia?: (number | null) | Media;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -844,6 +961,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'announcements';
         value: number | Announcement;
+      } | null)
+    | ({
+        relationTo: 'contributions';
+        value: number | Contribution;
+      } | null)
+    | ({
+        relationTo: 'contribution-media';
+        value: number | ContributionMedia;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -892,6 +1017,10 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  fullName?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1185,6 +1314,18 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        contributionForm?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              showProgress?: T;
+              successTitle?: T;
+              successMessage?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1392,6 +1533,67 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   publishedAt?: T;
   expiresAt?: T;
   featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contributions_select".
+ */
+export interface ContributionsSelect<T extends boolean = true> {
+  status?: T;
+  submittedBy?: T;
+  fullName?: T;
+  profession?: T;
+  specialty?: T;
+  contactEmail?: T;
+  photo?: T;
+  privatePhoto?: T;
+  biography?: T;
+  expertise?: T;
+  qualifications?: T;
+  career?: T;
+  languages?: T;
+  location?: T;
+  phone?: T;
+  appointmentUrl?: T;
+  openingHours?: T;
+  appointmentInstructions?: T;
+  patientInstructions?: T;
+  billing?: T;
+  protocols?: T;
+  projects?: T;
+  prevention?: T;
+  research?: T;
+  teaching?: T;
+  dedicatedPage?: T;
+  additionalContent?: T;
+  resources?: T;
+  suggestions?: T;
+  publicationConsent?: T;
+  photoConsent?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  publishedAt?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contribution-media_select".
+ */
+export interface ContributionMediaSelect<T extends boolean = true> {
+  filename?: T;
+  blobPathname?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  uploadedBy?: T;
+  status?: T;
+  publishedMedia?: T;
+  internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
 }

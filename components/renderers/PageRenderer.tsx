@@ -19,16 +19,26 @@ import DownloadRenderer from "./blocks/DownloadRenderer";
 import AnnouncementsRenderer from "./blocks/AnnouncementsRenderer";
 import AppointmentsRenderer from "./blocks/AppointmentsRenderer";
 import ContactFormRenderer from "./blocks/ContactFormRenderer";
+import ContributionFormRenderer from "./blocks/ContributionFormRenderer";
+
+export type InitialContribution = {
+  id: string;
+  fields: Record<string, string | boolean>;
+  publicationConsent: boolean;
+  photoConsent: boolean;
+  status: string;
+  privatePhotoId: string | null;
+};
 
 type Block = {
   id?: string | number | null;
   blockType: string;
-
   [key: string]: unknown;
 };
 
 type PageRendererProps = {
   blocks?: Block[] | null;
+  initialContribution?: InitialContribution | null;
 };
 
 const renderers: Record<string, ComponentType<any>> = {
@@ -50,11 +60,12 @@ const renderers: Record<string, ComponentType<any>> = {
   download: DownloadRenderer,
   appointments: AppointmentsRenderer,
   contactForm: ContactFormRenderer,
+  contributionForm: ContributionFormRenderer,
 };
-
 
 export default function PageRenderer({
   blocks,
+  initialContribution,
 }: PageRendererProps) {
   if (!blocks || blocks.length === 0) {
     return null;
@@ -73,19 +84,26 @@ export default function PageRenderer({
 
         const key =
           block.id ?? `${block.blockType}-${index}`;
-		 
 
         const hasSpecialBackground = [
           "hero",
           "heroImage",
           "cta",
-		    "contactForm",
+          "contactForm",
+          "contributionForm",
         ].includes(block.blockType);
 
         if (hasSpecialBackground) {
           return (
             <div key={key}>
-              <Renderer block={block} />
+              {block.blockType === "contributionForm" ? (
+                <ContributionFormRenderer
+                  block={block}
+                  initialContribution={initialContribution}
+                />
+              ) : (
+                <Renderer block={block} />
+              )}
             </div>
           );
         }

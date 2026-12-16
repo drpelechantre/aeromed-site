@@ -34,22 +34,34 @@ export const Announcements: CollectionConfig = {
 
   defaultSort: "-publishedAt",
 
-  access: {
-  read: ({ req }) => {
-    if (req.user) {
-      return true
+  
+access: {
+  read: ({ req: { user } }) => {
+    if (user?.role === "admin") {
+      return true;
     }
 
     return {
       status: {
         equals: "open",
       },
+
       publishedAt: {
         less_than_equal: new Date().toISOString(),
       },
-    }
+    };
   },
+
+  create: ({ req: { user } }) =>
+    user?.role === "admin",
+
+  update: ({ req: { user } }) =>
+    user?.role === "admin",
+
+  delete: ({ req: { user } }) =>
+    user?.role === "admin",
 },
+
 
   hooks: {
     beforeValidate: [

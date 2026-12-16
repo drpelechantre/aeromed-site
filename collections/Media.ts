@@ -1,40 +1,50 @@
-import type { CollectionConfig } from 'payload'
+
+import type { CollectionConfig } from "payload";
 
 export const Media: CollectionConfig = {
-  slug: 'media',
+  slug: "media",
 
   access: {
     read: () => true,
+
+    create: ({ req: { user } }) =>
+      user?.role === "admin",
+
+    update: ({ req: { user } }) =>
+      user?.role === "admin",
+
+    delete: ({ req: { user } }) =>
+      user?.role === "admin",
   },
 
   upload: {
-    mimeTypes: ['image/*', 'application/pdf'],
+    mimeTypes: ["image/*", "application/pdf"],
 
     imageSizes: [
       {
-        name: 'thumbnail',
+        name: "thumbnail",
         width: 400,
         height: 300,
-        fit: 'cover',
+        fit: "cover",
         withoutEnlargement: false,
       },
       {
-        name: 'card',
+        name: "card",
         width: 768,
         height: 576,
-        fit: 'cover',
+        fit: "cover",
         withoutEnlargement: false,
       },
       {
-        name: 'hero',
+        name: "hero",
         width: 1600,
         height: 900,
-        fit: 'cover',
+        fit: "cover",
         withoutEnlargement: false,
       },
     ],
 
-    adminThumbnail: 'thumbnail',
+    adminThumbnail: "thumbnail",
 
     focalPoint: true,
     crop: true,
@@ -42,15 +52,16 @@ export const Media: CollectionConfig = {
 
   fields: [
     {
-      name: 'alt',
-      type: 'text',
-      label: 'Texte alternatif',
+      name: "alt",
+      type: "text",
+      label: "Texte alternatif",
       required: true,
     },
+
     {
-      name: 'caption',
-      type: 'text',
-      label: 'Légende',
+      name: "caption",
+      type: "text",
+      label: "Légende",
     },
   ],
-}
+};

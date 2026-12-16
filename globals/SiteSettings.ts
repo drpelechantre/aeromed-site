@@ -10,9 +10,14 @@ export const SiteSettings: GlobalConfig = {
       'Modifiez les informations générales, le menu principal et les coordonnées de la MSP.',
   },
 
-  access: {
-    read: () => true,
-  },
+
+access: {
+  read: () => true,
+
+  update: ({ req: { user } }) =>
+    user?.role === "admin",
+},
+
 
   fields: [
     {

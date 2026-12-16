@@ -1,26 +1,26 @@
-import { getPayload } from "payload"
-import config from "@payload-config"
 
-import ProfessionalsSection from "@/components/people/ProfessionalsSection"
+import { getPayload } from "payload";
+import config from "@payload-config";
+
+import ProfessionalsSection from "@/components/people/ProfessionalsSection";
 
 type ProfessionalsBlock = {
-  eyebrow?: string | null
-  title?: string | null
-  description?: string | null
-
-  specialty?: string | null
-  limit?: number | null
-  showHero?: boolean | null
-  showPhilosophy?: boolean | null
-  showDoctolib?: boolean | null
-  showTeamButton?: boolean | null
-  buttonLabel?: string | null
-  buttonUrl?: string | null
-}
+  eyebrow?: string | null;
+  title?: string | null;
+  description?: string | null;
+  specialty?: string | null;
+  limit?: number | null;
+  showHero?: boolean | null;
+  showPhilosophy?: boolean | null;
+  showDoctolib?: boolean | null;
+  showTeamButton?: boolean | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+};
 
 type Props = {
-  block: ProfessionalsBlock
-}
+  block: ProfessionalsBlock;
+};
 
 function formatProfession(value?: string | null) {
   const labels: Record<string, string> = {
@@ -33,9 +33,9 @@ function formatProfession(value?: string | null) {
     podologue: "Pédicure-podologue",
     dieteticien: "Diététicien",
     psychomotricien: "Psychomotricien",
-  }
+  };
 
-  return value ? labels[value] ?? value : ""
+  return value ? labels[value] ?? value : "";
 }
 
 function formatEmoji(value?: string | null) {
@@ -51,18 +51,27 @@ function formatEmoji(value?: string | null) {
     brain: "🧠",
     sleep: "😴",
     handshake: "🤝",
-  }
+  };
 
-  return value ? emojis[value] ?? "🩺" : "🩺"
+  return value ? emojis[value] ?? "🩺" : "🩺";
 }
 
-export default async function ProfessionalsRenderer({ block }: Props) {
-  const payload = await getPayload({ config })
+export default async function ProfessionalsRenderer({
+  block,
+}: Props) {
+  const payload = await getPayload({ config });
 
   const result = await payload.find({
     collection: "professionals",
+
     limit: block.limit || 100,
+
     depth: 2,
+
+    // IMPORTANT :
+    // Application effective des permissions Payload,
+    // notamment des règles de visibilité par champ.
+    overrideAccess: false,
 
     where: block.specialty
       ? {
@@ -71,65 +80,62 @@ export default async function ProfessionalsRenderer({ block }: Props) {
           },
         }
       : undefined,
-  })
+  });
 
   const professionals = result.docs.map((professional: any) => ({
-  id: professional.id,
+    id: professional.id,
 
-  title: professional.title || undefined,
+    title: professional.title || undefined,
 
-  firstName:
-    professional.firstName ||
-    "",
+    firstName: professional.firstName || "",
 
-  lastName:
-    professional.lastName ||
-    "",
+    lastName: professional.lastName || "",
 
-  // fallback temporaire pour anciennes fiches
-  name:
-    professional.fullName ||
-    professional.name ||
-    "Professionnel de santé",
+    name:
+      professional.fullName ||
+      professional.name ||
+      "Professionnel de santé",
 
-  profession: formatProfession(professional.profession),
+    profession: formatProfession(
+      professional.profession
+    ),
 
-  specialty:
-    professional.specialty?.name ||
-    professional.specialty ||
-    undefined,
-	
-	specialtyLogo:
-  typeof professional.specialty?.logo === "object"
-    ? professional.specialty.logo?.url
-    : undefined,
+    specialty:
+      professional.specialty?.name ||
+      professional.specialty ||
+      undefined,
 
-  description:
-    professional.shortBio ||
-    professional.description ||
-    undefined,
+    specialtyLogo:
+      typeof professional.specialty === "object"
+        ? professional.specialty?.logo?.url
+        : undefined,
 
-  photo:
-    typeof professional.photo === "object"
-      ? professional.photo?.url
-      : professional.photo || undefined,
+    description:
+      professional.shortBio ||
+      professional.description ||
+      undefined,
 
-badge: formatEmoji(
-  professional.emoji || professional.badge
-),
+    photo:
+      typeof professional.photo === "object"
+        ? professional.photo?.url
+        : professional.photo || undefined,
 
-  profileHref: professional.slug
-    ? `/equipe/${professional.slug}`
-    : undefined,
+    badge: formatEmoji(
+      professional.emoji || professional.badge
+    ),
 
-  appointmentHref:
-    block.showDoctolib === false
-      ? undefined
-      : professional.appointmentHref ||
-        professional.doctolibUrl ||
-        professional.appointmentUrl ||
-        undefined,
-}))
+    profileHref: professional.slug
+      ? `/equipe/${professional.slug}`
+      : undefined,
+
+    appointmentHref:
+      block.showDoctolib === false
+        ? undefined
+        : professional.doctolibUrl ||
+          professional.appointmentHref ||
+          professional.appointmentUrl ||
+          undefined,
+  }));
 
   return (
     <ProfessionalsSection
@@ -138,7 +144,7 @@ badge: formatEmoji(
       description={block.description || undefined}
       professionals={professionals}
       showHero={Boolean(block.showHero)}
-	   showPhilosophy={Boolean(block.showPhilosophy)}
+      showPhilosophy={Boolean(block.showPhilosophy)}
     />
-  )
+  );
 }
